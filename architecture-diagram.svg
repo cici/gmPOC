@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400" style="background-color: white;">
+  <!-- Title -->
+  <text x="600" y="30" font-size="24" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">
+    GM Batch Processing Architecture - Temporal Workflows
+  </text>
+
+  <!-- Legend -->
+  <rect x="50" y="50" width="200" height="80" fill="#f0f0f0" stroke="#666" stroke-width="1" rx="5"/>
+  <text x="150" y="70" font-size="12" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Legend</text>
+  <rect x="60" y="80" width="15" height="15" fill="#E3F2FD" stroke="#1976D2" stroke-width="2"/>
+  <text x="80" y="91" font-size="11" font-family="Arial, sans-serif">Workflow</text>
+  <rect x="60" y="100" width="15" height="15" fill="#FFF3E0" stroke="#F57C00" stroke-width="2"/>
+  <text x="80" y="111" font-size="11" font-family="Arial, sans-serif">Activity</text>
+  <rect x="140" y="80" width="15" height="15" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="160" y="91" font-size="11" font-family="Arial, sans-serif">External System</text>
+
+  <!-- BFF (Backend for Frontend) -->
+  <rect x="50" y="160" width="200" height="100" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="3" rx="5"/>
+  <text x="150" y="185" font-size="16" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">BFF</text>
+  <text x="150" y="205" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">(Backend for Frontend)</text>
+  <text x="150" y="225" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">• Receives file uploads</text>
+  <text x="150" y="240" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">• Stores VINs in database</text>
+  <text x="150" y="255" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">• Triggers workflow</text>
+
+  <!-- Arrow: BFF to Temporal Server -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#333" />
+    </marker>
+  </defs>
+
+  <line x1="250" y1="210" x2="450" y2="210" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <!-- Background for text readability -->
+  <rect x="290" y="180" width="120" height="45" fill="white" stroke="#ddd" stroke-width="1" rx="3"/>
+  <text x="350" y="197" font-size="11" text-anchor="middle" font-family="Arial, sans-serif" fill="#d32f2f">REST: start_workflow()</text>
+  <text x="350" y="215" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#666">Event-driven trigger</text>
+
+  <!-- Temporal Server + Worker -->
+  <rect x="450" y="160" width="700" height="100" fill="#E8F5E9" stroke="#388E3C" stroke-width="2" rx="5"/>
+  <text x="800" y="185" font-size="16" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Temporal Server + Worker</text>
+  <text x="800" y="205" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Task Queue: gm-batch-processing-queue</text>
+  <text x="800" y="225" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Executes workflows and activities</text>
+  <text x="800" y="240" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Web UI: http://localhost:8233</text>
+
+  <!-- BatchProcessorWorkflow (Parent) -->
+  <rect x="470" y="300" width="660" height="180" fill="#E3F2FD" stroke="#1976D2" stroke-width="3" rx="5"/>
+  <text x="800" y="325" font-size="16" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">BatchProcessorWorkflow (Parent)</text>
+  <text x="800" y="345" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">Orchestrates batch processing</text>
+
+  <!-- Activity: get_next_batch_from_bff -->
+  <rect x="490" y="360" width="240" height="60" fill="#FFF3E0" stroke="#F57C00" stroke-width="2" rx="5"/>
+  <text x="610" y="380" font-size="13" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">get_next_batch_from_bff</text>
+  <text x="610" y="397" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Fetch up to 50 VINs</text>
+  <text x="610" y="412" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#d32f2f">Every 5 seconds (rate limiting)</text>
+
+  <!-- Spawn child workflows -->
+  <rect x="750" y="360" width="360" height="60" fill="#E3F2FD" stroke="#1976D2" stroke-width="2" rx="5"/>
+  <text x="930" y="380" font-size="13" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Spawn Child Workflows</text>
+  <text x="930" y="397" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Create VINProcessorWorkflow for each VIN</text>
+  <text x="930" y="412" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#1565C0">Child workflows run independently</text>
+
+  <!-- Loop indicator -->
+  <path d="M 730 390 Q 745 390 745 340 Q 745 320 610 320 Q 485 320 485 360"
+        fill="none" stroke="#1976D2" stroke-width="2" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+  <text x="600" y="310" font-size="10" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif" fill="#1976D2">Loop until no VINs</text>
+
+  <!-- Throughput note -->
+  <rect x="490" y="435" width="250" height="35" fill="#FFF9C4" stroke="#F57F17" stroke-width="1" rx="3"/>
+  <text x="615" y="452" font-size="10" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Throughput: 50 VINs / 5s = 600 VINs/min</text>
+  <text x="615" y="465" font-size="9" text-anchor="middle" font-family="Arial, sans-serif">Optimized for VEHICLE_COMMAND type</text>
+
+  <!-- Arrow: Parent to Child workflows -->
+  <line x1="800" y1="480" x2="800" y2="530" stroke="#333" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+  <!-- VINProcessorWorkflow (Child) - Container -->
+  <rect x="300" y="530" width="1000" height="450" fill="#E3F2FD" stroke="#1976D2" stroke-width="3" rx="5"/>
+  <text x="800" y="555" font-size="16" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">VINProcessorWorkflow (Child)</text>
+  <text x="800" y="575" font-size="12" text-anchor="middle" font-family="Arial, sans-serif">3-Step VIN Processing Flow (one workflow instance per VIN)</text>
+
+  <!-- Step 1: Check Consent -->
+  <g>
+    <rect x="320" y="600" width="280" height="100" fill="#FFF3E0" stroke="#F57C00" stroke-width="2" rx="5"/>
+    <text x="460" y="625" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">STEP 1: check_consent</text>
+    <text x="460" y="645" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Verify user permission</text>
+    <text x="460" y="665" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Timeout: 30s</text>
+    <text x="460" y="680" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#d32f2f">If no consent → skip to step 4</text>
+  </g>
+
+  <!-- Consent Service -->
+  <rect x="50" y="620" width="180" height="60" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="2" rx="5"/>
+  <text x="140" y="640" font-size="13" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Consent Service</text>
+  <text x="140" y="660" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">User permissions</text>
+
+  <line x1="230" y1="650" x2="320" y2="650" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Arrow: Step 1 to Step 2 -->
+  <line x1="460" y1="700" x2="460" y2="740" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="480" y="725" font-size="10" font-family="Arial, sans-serif" fill="#4CAF50">✓ Has consent</text>
+
+  <!-- Step 2: Publish to EventHub -->
+  <g>
+    <rect x="320" y="740" width="280" height="100" fill="#FFF3E0" stroke="#F57C00" stroke-width="2" rx="5"/>
+    <text x="460" y="760" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">STEP 2: publish_to_eventhub</text>
+    <text x="460" y="780" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Send CAF message to topic</text>
+    <text x="460" y="800" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Timeout: 30s</text>
+    <text x="460" y="815" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#666">Returns message_id for correlation</text>
+  </g>
+
+  <!-- EventHub -->
+  <rect x="50" y="760" width="180" height="60" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="2" rx="5"/>
+  <text x="140" y="780" font-size="13" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">EventHub</text>
+  <text x="140" y="800" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Message broker</text>
+
+  <line x1="230" y1="790" x2="320" y2="790" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Arrow: Step 2 to Step 3 -->
+  <line x1="600" y1="790" x2="720" y2="790" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Step 3: Wait for Response -->
+  <g>
+    <rect x="720" y="740" width="280" height="100" fill="#FFF3E0" stroke="#F57C00" stroke-width="2" rx="5"/>
+    <text x="860" y="760" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">STEP 3: wait_for_eventhub_response</text>
+    <text x="860" y="780" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Long-running activity</text>
+    <text x="860" y="800" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Timeout: 5 minutes</text>
+    <text x="860" y="815" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#1976D2">Uses heartbeats (every 2s)</text>
+  </g>
+
+  <!-- Domain Service -->
+  <rect x="1050" y="760" width="180" height="60" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="2" rx="5"/>
+  <text x="1140" y="780" font-size="13" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Domain Service</text>
+  <text x="1140" y="800" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Vehicle/Back-office</text>
+
+  <line x1="1000" y1="790" x2="1050" y2="790" stroke="#F57C00" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="1050" y1="810" x2="1000" y2="810" stroke="#4CAF50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="1025" y="805" font-size="9" text-anchor="middle" font-family="Arial, sans-serif">Response</text>
+
+  <!-- Arrow: Step 3 to Step 4 -->
+  <line x1="860" y1="840" x2="860" y2="880" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Step 4: Update BFF Status -->
+  <g>
+    <rect x="720" y="880" width="280" height="90" fill="#FFF3E0" stroke="#F57C00" stroke-width="2" rx="5"/>
+    <text x="860" y="905" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">STEP 4: update_bff_status</text>
+    <text x="860" y="925" font-size="11" text-anchor="middle" font-family="Arial, sans-serif">Update VIN status in database</text>
+    <text x="860" y="945" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Status: COMPLETED | FAILED | NO_CONSENT</text>
+    <text x="860" y="960" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Timeout: 30s</text>
+  </g>
+
+  <!-- Arrow back to BFF -->
+  <path d="M 720 920 Q 300 920 250 650"
+        fill="none" stroke="#4CAF50" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="280" y="810" font-size="10" text-anchor="middle" font-family="Arial, sans-serif" fill="#4CAF50">Update status</text>
+
+  <!-- Key Features Box -->
+  <rect x="50" y="1020" width="1100" height="120" fill="#ECEFF1" stroke="#455A64" stroke-width="2" rx="5"/>
+  <text x="600" y="1045" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Key Architectural Features</text>
+
+  <text x="70" y="1070" font-size="11" font-weight="bold" font-family="Arial, sans-serif">Event-Driven:</text>
+  <text x="170" y="1070" font-size="11" font-family="Arial, sans-serif">BFF triggers workflow when batch ready (not continuous polling)</text>
+
+  <text x="70" y="1090" font-size="11" font-weight="bold" font-family="Arial, sans-serif">Parent-Child Pattern:</text>
+  <text x="190" y="1090" font-size="11" font-family="Arial, sans-serif">Parent orchestrates, children process independently with retry/monitoring</text>
+
+  <text x="70" y="1110" font-size="11" font-weight="bold" font-family="Arial, sans-serif">Rate Limiting:</text>
+  <text x="160" y="1110" font-size="11" font-family="Arial, sans-serif">5-second delay controls throughput (600 VINs/min for vehicle commands)</text>
+
+  <text x="70" y="1130" font-size="11" font-weight="bold" font-family="Arial, sans-serif">Error Handling:</text>
+  <text x="170" y="1130" font-size="11" font-family="Arial, sans-serif">Retry policies, heartbeat timeouts, graceful no-consent handling, activity failure propagation</text>
+
+  <!-- Data Models Reference -->
+  <rect x="50" y="1170" width="400" height="220" fill="#FFF8E1" stroke="#F9A825" stroke-width="2" rx="5"/>
+  <text x="250" y="1195" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Data Models (shared.py)</text>
+
+  <text x="70" y="1220" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">VINData:</tspan> vin, command, command_type, batch_id</text>
+  <text x="70" y="1240" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">ConsentResult:</tspan> vin, has_consent, reason</text>
+  <text x="70" y="1260" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">PublishResult:</tspan> vin, message_id, topic, success</text>
+  <text x="70" y="1280" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">DomainResponse:</tspan> vin, message_id, status, details</text>
+  <text x="70" y="1300" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">VINProcessingResult:</tspan> vin, status, message, details</text>
+  <text x="70" y="1320" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">BatchProcessingResult:</tspan> batch_id, total_vins_processed,</text>
+  <text x="95" y="1335" font-size="11" font-family="Arial, sans-serif">successful, failed, duration_seconds</text>
+
+  <text x="70" y="1365" font-size="11" font-family="Arial, sans-serif"><tspan font-weight="bold">Enums:</tspan> CommandType, ProcessingStatus</text>
+
+  <!-- Command Types Reference -->
+  <rect x="480" y="1170" width="670" height="220" fill="#E8EAF6" stroke="#3F51B5" stroke-width="2" rx="5"/>
+  <text x="815" y="1195" font-size="14" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Command Types &amp; Rate Limits</text>
+
+  <text x="500" y="1220" font-size="11" font-weight="bold" font-family="Arial, sans-serif">VEHICLE_COMMAND:</text>
+  <text x="500" y="1240" font-size="11" font-family="Arial, sans-serif">  • Connects to actual vehicle (slower)</text>
+  <text x="500" y="1255" font-size="11" font-family="Arial, sans-serif">  • Rate limit: ~300-600 VINs/min</text>
+  <text x="500" y="1270" font-size="11" font-family="Arial, sans-serif">  • Examples: lock, unlock, start engine</text>
+
+  <text x="500" y="1295" font-size="11" font-weight="bold" font-family="Arial, sans-serif">BACKOFFICE_UPDATE:</text>
+  <text x="500" y="1315" font-size="11" font-family="Arial, sans-serif">  • Database operations (faster)</text>
+  <text x="500" y="1330" font-size="11" font-family="Arial, sans-serif">  • Rate limit: ~1000s VINs/min</text>
+  <text x="500" y="1345" font-size="11" font-family="Arial, sans-serif">  • Examples: profile updates, data corrections</text>
+
+  <text x="500" y="1370" font-size="11" font-weight="bold" font-family="Arial, sans-serif">PROFILE_FIX:</text>
+  <text x="650" y="1370" font-size="11" font-family="Arial, sans-serif">Similar rate to BACKOFFICE_UPDATE</text>
+</svg>
